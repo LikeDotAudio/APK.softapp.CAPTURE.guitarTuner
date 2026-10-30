@@ -2,6 +2,8 @@
 
 > 📷 **Tuner** 🎸 — a single-page guitar tuner: microphone in, pitch by autocorrelation, deviation in cents on a needle, a sine reference tone on demand.
 
+📚 **Wiki:** [Documentation/README.md](Documentation/README.md) — [principles](Documentation/%F0%9F%8F%9BPhilosophy/PRINCIPLES.md), [architecture](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/%F0%9F%8C%8DPublishing/DELIVERY.md).
+
 ---
 
 ## 🧩 Architectural Role
