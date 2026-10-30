@@ -1,21 +1,55 @@
 # CAPTURE.guitarTuner
 
-> 📷 **Capture Guitartuner** — Data Capture, Ingestion & Scrapers module for the  ecosystem.
+> 📷 **Tuner** 🎸 — a single-page guitar tuner: microphone in, pitch by autocorrelation, deviation in cents on a needle, a sine reference tone on demand.
 
 ---
 
 ## 🧩 Architectural Role
-* **Family**: 
-* **Category**: 
-* **Pipeline Stage**: 
+* **Family**: Softapps · `CAPTURE` (data capture, ingestion and scrapers)
+* **Category**: `Utilities` group, sub-group `Instruments` (`display.json`)
+* **Pipeline Stage**: none declared — `subGroup` "Instruments" carries no stage number and there is no `stage` key, so the OS application walker files it unstaged.
 
 ---
 
 ## ⚙️ Repository Overview
-This repository is a modular, standalone component of the  Softapps suite. It operates as an independent Git repository integrated as a submodule under .
+One file of application: `index.html` (inline CSS and JavaScript, no build, no dependencies), plus `display.json`.
+
+How it works (`index.html`):
+* **START TUNER** opens the microphone (`getUserMedia({ audio: true })`) into an `AnalyserNode` with `fftSize = 2048`. Pressing it again stops the tuner, **releases the microphone tracks** and closes the `AudioContext`, so it can be started again.
+* Each animation frame `autoCorrelate()` takes the 2,048-sample time-domain buffer, returns nothing below an RMS of 0.01, trims the ends below a 0.2 threshold, autocorrelates, takes the strongest peak after the first descent, and refines it by parabolic interpolation. Pitch = sample rate / lag.
+* The target is **chosen by hand** from six string buttons — E2 82.41, A2 110.00, D3 146.83, G3 196.00, B3 246.94, E4 329.63 Hz; it does not detect the nearest string. Low E is selected at load.
+* The needle reads **cents** from the target, `1200·log2(f/target)`: green within ±5 cents (`IN_TUNE_CENTS`), orange sharp, red flat, full travel ±50 cents (`SCALE_CENTS`), smoothed 20 % per frame.
+* **REFERENCE TONE** plays a 5-second sine at the target (gain 0.3, exponential fade). While it sounds the tuner ignores the microphone so it does not tune to itself.
+* A polite `role="status"` live region reads the needle in words, rounded to 5 cents and never repeating itself; the string buttons carry `aria-pressed` and spoken labels.
 
 ---
 
 ## 🚀 Usage & Integration
-* **Web Portal Entry**:  / 
-* **Remote Repository**: 
+* **Web Portal Entry**: `display.json` → `kind: "web"`, `app: "APK:Softapps/CAPTURE/CAPTURE.guitarTuner/index.html"`, id `Tuner`. The OS application walker finds `index.html` and lists it as a `web` app.
+* **Served from**: the `/srv/www/Softapps` copy baked into the WEB.Frontend-Assets image (`PODS/POD.THIN/WEB.Frontend-Assets/Docker/Dockerfile`), so an edit is live only after that image is rebuilt.
+* **Run locally**: any static server, e.g. `python3 -m http.server` here, then open `http://localhost:8000/`. `getUserMedia` needs a secure context — `localhost` or HTTPS.
+* **Tests**: none.
+* **Ports / MQTT**: none. `display.json` names `APK.audio/Gui/Display/Tuner` as its display topic; the page neither publishes nor subscribes.
+* **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.CAPTURE.guitarTuner.git`
+
+---
+
+## 🏛 Philosophy
+What the code actually does, in the ecosystem's vocabulary (`Documentation/🏛Philosophy`):
+
+* **Measure in the unit the job uses.** Cents, not percent of frequency — the comment beside `IN_TUNE_CENTS` records that the old ±5 % band passed most of a semitone on low E.
+* **One control, one action.** Choosing a string does not sound it or open the microphone; the speaker button and START each do one thing (comment above the string-button handler).
+* **Release what you hold.** `stopTuner()` stops the microphone tracks, not just the audio context, so the browser's recording indicator goes off.
+* **Do not measure yourself.** `referenceUntil` freezes the needle while the reference tone plays.
+* **Refuse rather than guess.** Below the RMS floor `autoCorrelate()` returns `-1` and the display keeps its last reading instead of inventing a pitch.
+* **The canvas is not the only readout.** Everything the needle shows is also in the live region, for a screen reader.
+* **Not on the token system.** Colours are literals in a local `:root` block (`--bg-color`, `--accent-color`, …) and in `drawMeter()`; there is no light theme. The Soft Apps two-tier token and dark/light rules are not followed here.
+
+---
+
+## ⚠️ Known gaps
+* `guitarNotes` is declared and never read; the string buttons carry their own `data-freq`.
+* Microphone refusal is reported with `alert()`.
+
+## 🛣 Plans
+Plans live only in `Documentation/🛣Roadmap/roadmap.htm` at the APK.audio root.
