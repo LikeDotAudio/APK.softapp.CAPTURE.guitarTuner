@@ -13,4 +13,4 @@ Is `CAPTURE.guitarTuner` deployed? Written by `.apk.scripts/smoke.py` from the m
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/CAPTURE/CAPTURE.guitarTuner`
 
-<!-- smoke:sig d335d144addc since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 8c2da3170eb3 since 2026-10-30 12:51 EDT -->
