@@ -5,14 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guitar Tuner</title>
     <style>
+        /* Every colour is a token here; the canvas reads the same tokens (readPalette)
+           so the dial follows the theme. Light by default, dark by the OS setting, and
+           data-theme="light"|"dark" on <html> overrides either way. */
         :root {
+            color-scheme: light;
+            --bg-color: #eceff1;
+            --panel: #ffffff;
+            --panel-shadow: rgba(0,0,0,0.15);
+            --readout-bg: #e3e7ea;
+            --text-color: #1b1f23;
+            --muted: #5f6b73;
+            --faint: #7b868d;
+            --btn-from: #f7f9fa;
+            --btn-to: #e2e6e9;
+            --btn-border: #c3cbd0;
+            --btn-text: #4a555c;
+            --btn-raise-dark: #c5ccd1;
+            --btn-raise-light: #ffffff;
+            --accent-color: #2e7d32;      /* in tune */
+            --accent-deep: #1b5e20;
+            --on-accent: #ffffff;
+            --sharp: #e65100;
+            --flat: #c62828;
+            --tone-btn: #546e7a;
+            --arc: #cfd8dc;
+            --tick: #78909c;
+            --tick-zero: #1b1f23;
+            --idle: #90a4ae;
+            --hub: #ffffff;
+            --in-tune-wash: rgba(46, 125, 50, 0.25);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark;
+                --bg-color: #1a1a1a;
+                --panel: #222222;
+                --panel-shadow: rgba(0,0,0,0.5);
+                --readout-bg: #111111;
+                --text-color: #f0f0f0;
+                --muted: #aaaaaa;
+                --faint: #777777;
+                --btn-from: #333333;
+                --btn-to: #222222;
+                --btn-border: #444444;
+                --btn-text: #888888;
+                --btn-raise-dark: #111111;
+                --btn-raise-light: #333333;
+                --accent-color: #4caf50;
+                --accent-deep: #388e3c;
+                --on-accent: #ffffff;
+                --sharp: #ff9800;
+                --flat: #f44336;
+                --tone-btn: #37474f;
+                --arc: #333333;
+                --tick: #666666;
+                --tick-zero: #ffffff;
+                --idle: #888888;
+                --hub: #222222;
+                --in-tune-wash: rgba(76, 175, 80, 0.3);
+            }
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
             --bg-color: #1a1a1a;
+            --panel: #222222;
+            --panel-shadow: rgba(0,0,0,0.5);
+            --readout-bg: #111111;
             --text-color: #f0f0f0;
-            --accent-color: #4CAF50;
-            --red: #f44336;
-            --orange: #ff9800;
-            --green: #4CAF50;
-            --gray: #333;
+            --muted: #aaaaaa;
+            --faint: #777777;
+            --btn-from: #333333;
+            --btn-to: #222222;
+            --btn-border: #444444;
+            --btn-text: #888888;
+            --btn-raise-dark: #111111;
+            --btn-raise-light: #333333;
+            --accent-color: #4caf50;
+            --accent-deep: #388e3c;
+            --on-accent: #ffffff;
+            --sharp: #ff9800;
+            --flat: #f44336;
+            --tone-btn: #37474f;
+            --arc: #333333;
+            --tick: #666666;
+            --tick-zero: #ffffff;
+            --idle: #888888;
+            --hub: #222222;
+            --in-tune-wash: rgba(76, 175, 80, 0.3);
         }
 
         body {
@@ -32,10 +112,10 @@
         #tuner-container {
             width: 90%;
             max-width: 500px;
-            background: #222;
+            background: var(--panel);
             padding: 2rem;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px var(--panel-shadow);
             text-align: center;
         }
 
@@ -64,15 +144,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            text-shadow: 0 0 20px rgba(255,255,255,0.1);
         }
 
         #frequency-display {
             font-family: 'Courier New', Courier, monospace;
             font-size: 1.4rem;
-            color: #aaa;
+            color: var(--muted);
             margin-bottom: 1.5rem;
-            background: #111;
+            background: var(--readout-bg);
             padding: 5px 15px;
             border-radius: 5px;
             display: inline-block;
@@ -87,9 +166,9 @@
         }
 
         .string-btn {
-            background: linear-gradient(145deg, #333, #222);
-            border: 1px solid #444;
-            color: #888;
+            background: linear-gradient(145deg, var(--btn-from), var(--btn-to));
+            border: 1px solid var(--btn-border);
+            color: var(--btn-text);
             padding: 0;
             border-radius: 50%;
             width: 55px;
@@ -102,7 +181,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: 4px 4px 8px #111, -2px -2px 6px #333;
+            box-shadow: 4px 4px 8px var(--btn-raise-dark), -2px -2px 6px var(--btn-raise-light);
         }
 
         .string-btn span {
@@ -112,17 +191,17 @@
         }
 
         .string-btn.active {
-            color: white;
-            background: linear-gradient(145deg, var(--accent-color), #388E3C);
-            border-color: #fff;
-            box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+            color: var(--on-accent);
+            background: linear-gradient(145deg, var(--accent-color), var(--accent-deep));
+            border-color: var(--on-accent);
+            box-shadow: 0 0 20px var(--in-tune-wash);
             transform: scale(1.1);
         }
 
         #tone-btn,
         #start-btn {
-            background: linear-gradient(145deg, var(--accent-color), #388E3C);
-            color: white;
+            background: linear-gradient(145deg, var(--accent-color), var(--accent-deep));
+            color: var(--on-accent);
             border: none;
             padding: 1.2rem 3rem;
             font-size: 1.2rem;
@@ -130,22 +209,23 @@
             border-radius: 50px;
             cursor: pointer;
             margin-top: 2.5rem;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 5px 15px var(--panel-shadow);
             transition: all 0.3s;
             letter-spacing: 1px;
         }
 
-        #tone-btn { background: #37474f; }
+        #tone-btn { background: var(--tone-btn); }
+        #start-btn.running { background: var(--flat); }
 
         #tone-btn:hover,
         #start-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            box-shadow: 0 8px 20px var(--panel-shadow);
         }
 
         .ref-label {
             font-size: 0.8rem;
-            color: #555;
+            color: var(--faint);
             margin-bottom: 2rem;
             text-transform: uppercase;
             letter-spacing: 3px;
@@ -213,15 +293,25 @@
         const IN_TUNE_CENTS = 5;   // the green band, ±
         const SCALE_CENTS = 50;    // the needle's full travel, ± -- a semitone end to end
 
-        // Standard guitar frequencies
-        const guitarNotes = {
-            'E2': 82.41,
-            'A2': 110.00,
-            'D3': 146.83,
-            'G3': 196.00,
-            'B3': 246.94,
-            'E4': 329.63
-        };
+        /* The string table is the six buttons' data-note / data-freq attributes,
+           read on click -- the one place each frequency is written. */
+
+        /* The dial's colours are the CSS tokens above, re-read when the theme
+           changes, so the canvas never spells a colour of its own. */
+        let palette = {};
+        function readPalette() {
+            const css = getComputedStyle(document.documentElement);
+            const v = (name) => css.getPropertyValue(name).trim();
+            palette = {
+                idle: v('--idle'), inTune: v('--accent-color'), sharp: v('--sharp'), flat: v('--flat'),
+                arc: v('--arc'), wash: v('--in-tune-wash'), tick: v('--tick'), tickZero: v('--tick-zero'),
+                hub: v('--hub'),
+            };
+        }
+        readPalette();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readPalette(); drawMeter(currentFreq); });
+        new MutationObserver(() => { readPalette(); drawMeter(currentFreq); })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         const tuningState = document.getElementById('tuning-state');
         let lastAnnounced = '';
@@ -264,7 +354,7 @@
                 
                 isRunning = true;
                 startBtn.textContent = 'STOP TUNER';
-                startBtn.style.background = '#f44336';
+                startBtn.classList.add('running');
                 startBtn.setAttribute('aria-pressed', 'true');
                 announce('Listening');
                 update();
@@ -344,7 +434,7 @@
         function stopTuner() {
             isRunning = false;
             startBtn.textContent = 'START TUNER';
-            startBtn.style.background = '#4CAF50';
+            startBtn.classList.remove('running');
             startBtn.setAttribute('aria-pressed', 'false');
 
             /* Releasing the tracks is what turns the browser's recording indicator
@@ -465,18 +555,18 @@
             const centerY = canvas.height - 20;
             const radius = canvas.height * 0.8;
 
-            let color = '#888';
+            let color = palette.idle;
             let cents = 0;
 
             if (freq > 0) {
                 cents = 1200 * Math.log2(freq / targetFreq);
 
                 if (Math.abs(cents) <= IN_TUNE_CENTS) {
-                    color = '#4CAF50'; // Green
+                    color = palette.inTune;
                 } else if (cents > 0) {
-                    color = '#ff9800'; // Orange (Sharp)
+                    color = palette.sharp;
                 } else {
-                    color = '#f44336'; // Red (Flat)
+                    color = palette.flat;
                 }
             }
 
@@ -492,14 +582,14 @@
             // Draw Background Scale Arc
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, Math.PI, 2 * Math.PI);
-            ctx.strokeStyle = '#333';
+            ctx.strokeStyle = palette.arc;
             ctx.lineWidth = 15;
             ctx.stroke();
 
             // Draw Green Zone (within IN_TUNE_CENTS)
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, angleFor(-IN_TUNE_CENTS), angleFor(IN_TUNE_CENTS));
-            ctx.strokeStyle = 'rgba(76, 175, 80, 0.3)';
+            ctx.strokeStyle = palette.wash;
             ctx.lineWidth = 15;
             ctx.stroke();
 
@@ -517,12 +607,12 @@
                 ctx.beginPath();
                 ctx.moveTo(startX, startY);
                 ctx.lineTo(endX, endY);
-                ctx.strokeStyle = (i === 0) ? '#fff' : '#666';
+                ctx.strokeStyle = (i === 0) ? palette.tickZero : palette.tick;
                 ctx.lineWidth = (i === 0) ? 3 : 1;
                 ctx.stroke();
 
                 if (isMajor) {
-                    ctx.fillStyle = '#666';
+                    ctx.fillStyle = palette.tick;
                     ctx.font = '10px Arial';
                     ctx.textAlign = 'center';
                     const textX = centerX + Math.cos(angle) * (radius - 25);
@@ -555,7 +645,7 @@
             // Center point
             ctx.beginPath();
             ctx.arc(centerX, centerY, 12, 0, 2 * Math.PI);
-            ctx.fillStyle = '#222';
+            ctx.fillStyle = palette.hub;
             ctx.fill();
             ctx.strokeStyle = color;
             ctx.lineWidth = 3;

@@ -43,12 +43,12 @@ What the code actually does, in the ecosystem's vocabulary (`Documentation/🏛P
 * **Do not measure yourself.** `referenceUntil` freezes the needle while the reference tone plays.
 * **Refuse rather than guess.** Below the RMS floor `autoCorrelate()` returns `-1` and the display keeps its last reading instead of inventing a pitch.
 * **The canvas is not the only readout.** Everything the needle shows is also in the live region, for a screen reader.
-* **Not on the token system.** Colours are literals in a local `:root` block (`--bg-color`, `--accent-color`, …) and in `drawMeter()`; there is no light theme. The Soft Apps two-tier token and dark/light rules are not followed here.
+* **Every colour is a token, in both themes.** All colours are CSS custom properties in `:root` — light by default, dark under `prefers-color-scheme: dark`, and `data-theme="light"|"dark"` on `<html>` overriding either. The canvas spells none: `readPalette()` reads the same tokens and re-reads them on an OS or `data-theme` change. The tokens are local to this page, not the shared Soft Apps token tier.
 
 ---
 
 ## ⚠️ Known gaps
-* `guitarNotes` is declared and never read; the string buttons carry their own `data-freq`.
+* The string table lives only in the six buttons' `data-note` / `data-freq`.
 * Microphone refusal is reported with `alert()`.
 
 ## 🛣 Plans
