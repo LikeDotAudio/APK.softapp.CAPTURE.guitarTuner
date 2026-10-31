@@ -14,13 +14,13 @@
 ---
 
 ## ⚙️ Repository Overview
-One file of application: `index.html` (inline CSS and JavaScript, no build, no dependencies), plus `display.json`.
+Two files of application, no build, no dependencies: `index.html` (inline CSS, the Web Audio graph and the dial) and `pitchDetect.js` (the pitch detector, pure — no DOM, no Web Audio — so it is tested in Node and can be shared), plus `display.json`.
 
 How it works (`index.html`):
 * **START TUNER** opens the microphone (`getUserMedia({ audio: true })`) into an `AnalyserNode` with `fftSize = 2048`. Pressing it again stops the tuner, **releases the microphone tracks** and closes the `AudioContext`, so it can be started again.
-* Each animation frame `autoCorrelate()` takes the 2,048-sample time-domain buffer, returns nothing below an RMS of 0.01, trims the ends below a 0.2 threshold, autocorrelates, takes the strongest peak after the first descent, and refines it by parabolic interpolation. Pitch = sample rate / lag.
+* Each animation frame `PitchDetect.autoCorrelate()` (`pitchDetect.js`) takes the 2,048-sample time-domain buffer, returns nothing below an RMS of 0.01, trims the ends below a 0.2 threshold, autocorrelates, takes the strongest peak after the first descent, and refines it by parabolic interpolation. Pitch = sample rate / lag.
 * The target is **chosen by hand** from six string buttons — E2 82.41, A2 110.00, D3 146.83, G3 196.00, B3 246.94, E4 329.63 Hz; it does not detect the nearest string. Low E is selected at load.
-* The needle reads **cents** from the target, `1200·log2(f/target)`: green within ±5 cents (`IN_TUNE_CENTS`), orange sharp, red flat, full travel ±50 cents (`SCALE_CENTS`), smoothed 20 % per frame.
+* The needle reads **cents** from the target, `PitchDetect.centsOff(f, target)` = `1200·log2(f/target)`: green within ±5 cents (`IN_TUNE_CENTS`), orange sharp, red flat, full travel ±50 cents (`SCALE_CENTS`), smoothed 20 % per frame.
 * **REFERENCE TONE** plays a 5-second sine at the target (gain 0.3, exponential fade). While it sounds the tuner ignores the microphone so it does not tune to itself.
 * A polite `role="status"` live region reads the needle in words, rounded to 5 cents and never repeating itself; the string buttons carry `aria-pressed` and spoken labels.
 
@@ -30,8 +30,8 @@ How it works (`index.html`):
 * **Web Portal Entry**: `display.json` → `kind: "web"`, `app: "APK:Softapps/CAPTURE/CAPTURE.guitarTuner/index.html"`, id `Tuner`. The OS application walker finds `index.html` and lists it as a `web` app.
 * **Served from**: the `/srv/www/Softapps` copy baked into the WEB.Frontend-Assets image (`PODS/POD.THIN/WEB.Frontend-Assets/Docker/Dockerfile`), so an edit is live only after that image is rebuilt.
 * **Run locally**: any static server, e.g. `python3 -m http.server` here, then open `http://localhost:8000/`. `getUserMedia` needs a secure context — `localhost` or HTTPS.
-* **Tests**: none.
-* **Ports / MQTT**: none. `display.json` names `APK.audio/Gui/Display/Tuner` as its display topic; the page neither publishes nor subscribes.
+* **Tests**: `node --test tests/*.test.js` — synthetic sines at all six strings at 44.1 and 48 kHz must read within the ±5-cent in-tune band; a 20-cent-sharp string reads ~20 cents sharp; silence reads nothing.
+* **Ports / MQTT**: none. The page neither publishes nor subscribes, so `display.json` declares no topic.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.CAPTURE.guitarTuner.git`
 
 ---
@@ -50,6 +50,7 @@ What the code actually does, in the ecosystem's vocabulary (`Documentation/🏛P
 ---
 
 ## ⚠️ Known gaps
+* `pitchDetect.js` is the candidate shared pitch detector; four other softapps still carry their own autocorrelation (AUDIO.PitchClass-SongAnalyzer, AUDIO.Sampler `oaScanMeasure.js`, SCANALYZER `audioAnalysis.ts`, PROCESSOR.DroneKiln). Its home is to be WEB.Frontend-Assets `/FrontEnd/shared/pitch-detect.js` (handoffs filed 2026-10-30).
 * The string table lives only in the six buttons' `data-note` / `data-freq`.
 * Microphone refusal is reported with `alert()`.
 

@@ -1,6 +1,6 @@
 # Architecture — CAPTURE.guitarTuner
 
-How to use it and how it works inside. One self-contained page: `index.html` (inline CSS and JS, no build, no dependencies) plus `display.json`.
+How to use it and how it works inside. One page, no build, no dependencies: `index.html` (inline CSS and the Web Audio / canvas script), `pitchDetect.js` (the detector, pure) and `display.json`.
 
 ← [Wiki home](../README.md)
 
@@ -17,9 +17,9 @@ How to use it and how it works inside. One self-contained page: `index.html` (in
 START ─▶ initAudio() ─▶ getUserMedia ─▶ MediaStreamSource ─▶ AnalyserNode (fftSize 2048)
  every frame: update()
    reference tone ringing? → hold needle
-   getFloatTimeDomainData → autoCorrelate(): RMS gate 0.01, trim ends < 0.2,
+   getFloatTimeDomainData → PitchDetect.autoCorrelate(): RMS gate 0.01, trim ends < 0.2,
        autocorrelation, first peak after the descent, parabolic refinement → f = sampleRate / lag
-   drawMeter(f): cents = 1200·log2(f / target) → colour (in tune / sharp / flat from tokens),
+   drawMeter(f): cents = PitchDetect.centsOff(f, target) → colour (in tune / sharp / flat from tokens),
        needle smoothed 20 %/frame over ±50 ¢, announce() in words
 STOP ─▶ stop tracks, close AudioContext, reset
 ```
@@ -28,8 +28,9 @@ STOP ─▶ stop tracks, close AudioContext, reset
 |---|---|
 | `readPalette()` | reads the colour tokens from `:root` for the canvas; re-run on `prefers-color-scheme` change and on `data-theme` mutation |
 | `playReferenceTone(f)` | 5 s sine, gain 0.3 with exponential fade; sets `referenceUntil` |
-| `autoCorrelate(buf, sr)` | pitch or `-1` |
+| `PitchDetect.autoCorrelate(buf, sr)` | `pitchDetect.js`: pitch in Hz or `-1` (too quiet / no peak). Tested: `node --test tests/*.test.js` |
+| `PitchDetect.centsOff(f, target)` | `pitchDetect.js`: deviation in cents |
 | `drawMeter(f)` | arc, in-tune band, 5 ¢ ticks (labelled every 25), needle, hub |
 | `announce(text)` | writes the live region only when the text changes |
 
-`display.json` names topic `APK.audio/Gui/Display/Tuner`; nothing on the page uses the bus.
+Nothing on the page uses the bus, so `display.json` declares no topic (dropped 2026-10-30). `pitchDetect.js` is written as the shared detector (UMD: `window.PitchDetect` / `module.exports`); its intended home is WEB.Frontend-Assets `/FrontEnd/shared/pitch-detect.js`.

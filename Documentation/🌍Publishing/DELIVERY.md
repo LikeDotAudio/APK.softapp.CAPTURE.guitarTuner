@@ -7,10 +7,15 @@ How it is built, tested and shipped, and where it lands.
 | Step | What happens | Automated? |
 |---|---|---|
 | Build | None — `index.html` is served as written. | — |
-| Check | Open it from a static server; headless Chrome renders both themes (`google-chrome --headless=new --screenshot …`, with `--force-dark-mode` for dark). | No CI (no `.github/`), no tests. |
+| Check | Open it from a static server; headless Chrome renders both themes (`google-chrome --headless=new --screenshot …`, with `--force-dark-mode` for dark). | `node --test tests/*.test.js` (pitch detector, 15 tests). No CI. |
 | Image | The Softapps tree is copied as source into **WEB.Frontend-Assets** (`Portal-WebStatic`, nginx): the page lands at `/APK:Softapps/CAPTURE/CAPTURE.guitarTuner/index.html` behind the gateway (WEB.Traffic-Router, HTTPS on the gateway port, so the microphone is allowed). An edit is live only after `PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh WEB.Frontend-Assets`. | Copy automatic on rebuild; rebuild by hand. |
 | Listed | The OS app walker reads `display.json` (`kind: web`, `app: …/index.html`) and shows **Tuner** under Utilities › Instruments. | Automatic once the image carries it. |
 | Publish | `git push` to <https://github.com/LikeDotAudio/APK.softapp.CAPTURE.guitarTuner>; `.apk.scripts/deploy_all.py` pushes every submodule. No public URL of its own. | Run by hand. |
 | Smoke | `.apk.scripts/smoke.py` checks HEAD is on origin ([SMOKE](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)). | Run by hand. |
 
-Not automated: any test of pitch detection, and the image rebuild after an edit.
+Not automated: the image rebuild after an edit.
+
+## Delivered from the 2026-10-30 audit
+- **Detector is a pure module** — the autocorrelation + parabolic interpolation and the cents rule moved out of the page's inline script into `pitchDetect.js` (no DOM, no Web Audio; UMD `window.PitchDetect` / `module.exports`); `index.html` loads it and keeps only the audio graph and the dial. Written as the shared detector for the five softapps that each carry one; hosting it in WEB.Frontend-Assets and the four consumers adopting it are handed off. Part of the APK:OS Launch Pad (Utilities › Instruments). Verified: `node --check` on the page script; `node --test tests/*.test.js`.
+- **Pitch test** — `tests/pitchDetect.test.js`: E2…E4 sines at 44.1/48 kHz read within ±5 cents, a 20-cent-sharp A reads 15–25 cents sharp, silence and sub-floor signals read `-1`, octave = 1200 cents. Verified: `node --test tests/*.test.js` → 15/15 pass.
+- **Dead topic dropped** — `APK.audio/Gui/Display/Tuner` removed from `display.json` (the page neither publishes nor subscribes; no other repo references it). Publishing a retained reading can come back once the shared bus helper exists.

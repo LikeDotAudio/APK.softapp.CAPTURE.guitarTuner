@@ -265,6 +265,7 @@
         <div class="status-text">Click Start and allow microphone access</div>
     </div>
 
+    <script src="pitchDetect.js"></script>
     <script>
         const canvas = document.getElementById('meterCanvas');
         const ctx = canvas.getContext('2d');
@@ -489,62 +490,8 @@
             animationId = requestAnimationFrame(update);
         }
 
-        // Optimized Autocorrelation algorithm (YIN-inspired simplified version)
-        function autoCorrelate(buffer, sampleRate) {
-            const SIZE = buffer.length;
-            let rms = 0;
-
-            for (let i = 0; i < SIZE; i++) {
-                rms += buffer[i] * buffer[i];
-            }
-            rms = Math.sqrt(rms / SIZE);
-            if (rms < 0.01) return -1; // Too quiet
-
-            let r1 = 0, r2 = SIZE - 1, thres = 0.2;
-            for (let i = 0; i < SIZE / 2; i++) {
-                if (Math.abs(buffer[i]) < thres) { r1 = i; break; }
-            }
-            for (let i = 1; i < SIZE / 2; i++) {
-                if (Math.abs(buffer[SIZE - i]) < thres) { r2 = SIZE - i; break; }
-            }
-
-            const slice = buffer.slice(r1, r2);
-            const L = slice.length;
-            const correlations = new Float32Array(L);
-            
-            for (let tau = 0; tau < L; tau++) {
-                for (let i = 0; i < L - tau; i++) {
-                    correlations[tau] += slice[i] * slice[i + tau];
-                }
-            }
-
-            // Find the first peak after the initial drop
-            let d = 0;
-            while (correlations[d] > correlations[d + 1]) d++;
-            
-            let maxval = -1;
-            let maxpos = -1;
-            for (let i = d; i < L; i++) {
-                if (correlations[i] > maxval) {
-                    maxval = correlations[i];
-                    maxpos = i;
-                }
-            }
-
-            let T0 = maxpos;
-
-            // Simple interpolation for better accuracy
-            if (maxpos > 0 && maxpos < L - 1) {
-                const y1 = correlations[maxpos - 1];
-                const y2 = correlations[maxpos];
-                const y3 = correlations[maxpos + 1];
-                const a = (y1 + y3 - 2 * y2) / 2;
-                const b = (y3 - y1) / 2;
-                if (a !== 0) T0 = maxpos - b / (2 * a);
-            }
-
-            return sampleRate / T0;
-        }
+        // The detector is pitchDetect.js (pure, node-tested): PitchDetect.autoCorrelate.
+        const autoCorrelate = PitchDetect.autoCorrelate;
 
         let smoothedDiff = -SCALE_CENTS; // For needle smoothing; rests hard left
 
@@ -559,7 +506,7 @@
             let cents = 0;
 
             if (freq > 0) {
-                cents = 1200 * Math.log2(freq / targetFreq);
+                cents = PitchDetect.centsOff(freq, targetFreq);
 
                 if (Math.abs(cents) <= IN_TUNE_CENTS) {
                     color = palette.inTune;
