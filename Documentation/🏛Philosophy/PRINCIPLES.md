@@ -19,6 +19,6 @@ The principles this page keeps, each pointed at the line that keeps it. Ecosyste
 
 - **Not yet the one detector.** `pitchDetect.js` is pure and tested, but four other softapps still carry their own copy until WEB.Frontend-Assets hosts it at `/FrontEnd/shared/pitch-detect.js` (handoffs filed).
 
-- **Local tokens.** The tokens are this page's own, not the shared Soft Apps token tier, so a brand change does not reach it.
+- **Surface tokens are local — kept by design.** Light default plus a `data-theme` override is this page's rule; the shared `apk-palette.css` is dark-default and `prefers-color-scheme` only. The reading colours (in tune = good, flat = dead, sharp = kinda) come from `/APK:OS/vendor/apk-contracts/apk-tokens.css`.
 - **Microphone refusal is an `alert()`** (`index.html:363`), not an inline message.
 - **Manual string choice only.** It never detects the nearest string.

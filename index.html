@@ -4,7 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guitar Tuner</title>
+    <link rel="stylesheet" href="/APK:OS/vendor/apk-contracts/apk-tokens.css">
     <style>
+        /* The three readings are STATES and take the contract's state tones
+           (apk-tokens.css, contracts/tokens/state.json): in tune = good,
+           flat = dead, sharp = kinda. One value per tone in both themes. */
+        :root {
+            --accent-color: var(--apk-state-good);
+            --sharp: var(--apk-state-kinda);
+            --flat: var(--apk-state-dead);
+            --in-tune-wash: var(--apk-state-good-tint);
+        }
         /* Every colour is a token here; the canvas reads the same tokens (readPalette)
            so the dial follows the theme. Light by default, dark by the OS setting, and
            data-theme="light"|"dark" on <html> overrides either way. */
@@ -23,18 +33,14 @@
             --btn-text: #4a555c;
             --btn-raise-dark: #c5ccd1;
             --btn-raise-light: #ffffff;
-            --accent-color: #2e7d32;      /* in tune */
             --accent-deep: #1b5e20;
             --on-accent: #ffffff;
-            --sharp: #e65100;
-            --flat: #c62828;
             --tone-btn: #546e7a;
             --arc: #cfd8dc;
             --tick: #78909c;
             --tick-zero: #1b1f23;
             --idle: #90a4ae;
             --hub: #ffffff;
-            --in-tune-wash: rgba(46, 125, 50, 0.25);
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
@@ -52,18 +58,14 @@
                 --btn-text: #888888;
                 --btn-raise-dark: #111111;
                 --btn-raise-light: #333333;
-                --accent-color: #4caf50;
                 --accent-deep: #388e3c;
                 --on-accent: #ffffff;
-                --sharp: #ff9800;
-                --flat: #f44336;
                 --tone-btn: #37474f;
                 --arc: #333333;
                 --tick: #666666;
                 --tick-zero: #ffffff;
                 --idle: #888888;
                 --hub: #222222;
-                --in-tune-wash: rgba(76, 175, 80, 0.3);
             }
         }
         :root[data-theme="dark"] {
@@ -81,18 +83,14 @@
             --btn-text: #888888;
             --btn-raise-dark: #111111;
             --btn-raise-light: #333333;
-            --accent-color: #4caf50;
             --accent-deep: #388e3c;
             --on-accent: #ffffff;
-            --sharp: #ff9800;
-            --flat: #f44336;
             --tone-btn: #37474f;
             --arc: #333333;
             --tick: #666666;
             --tick-zero: #ffffff;
             --idle: #888888;
             --hub: #222222;
-            --in-tune-wash: rgba(76, 175, 80, 0.3);
         }
 
         body {
