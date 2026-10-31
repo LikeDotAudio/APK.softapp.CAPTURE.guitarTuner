@@ -1,6 +1,6 @@
 # Architecture — CAPTURE.guitarTuner
 
-How to use it and how it works inside. One page, no build, no dependencies: `index.html` (inline CSS and the Web Audio / canvas script), `pitchDetect.js` (the detector, pure) and `display.json`.
+How to use it and how it works inside. One page, no build, no dependencies: `index.html` (inline CSS and the Web Audio / canvas script), the shared detector `/FrontEnd/shared/pitch-detect.js` (WEB.Frontend-Assets) and `display.json`.
 
 ← [Wiki home](../README.md)
 
@@ -28,9 +28,9 @@ STOP ─▶ stop tracks, close AudioContext, reset
 |---|---|
 | `readPalette()` | reads the colour tokens from `:root` for the canvas; re-run on `prefers-color-scheme` change and on `data-theme` mutation |
 | `playReferenceTone(f)` | 5 s sine, gain 0.3 with exponential fade; sets `referenceUntil` |
-| `PitchDetect.autoCorrelate(buf, sr)` | `pitchDetect.js`: pitch in Hz or `-1` (too quiet / no peak). Tested: `node --test tests/*.test.js` |
-| `PitchDetect.centsOff(f, target)` | `pitchDetect.js`: deviation in cents |
+| `PitchDetect.autoCorrelate(buf, sr)` | shared `pitch-detect.js`: pitch in Hz or `-1` (too quiet / no peak). Tested: `node --test tests/*.test.js` |
+| `PitchDetect.centsOff(f, target)` | shared `pitch-detect.js`: deviation in cents |
 | `drawMeter(f)` | arc, in-tune band, 5 ¢ ticks (labelled every 25), needle, hub |
 | `announce(text)` | writes the live region only when the text changes |
 
-Nothing on the page uses the bus, so `display.json` declares no topic (dropped 2026-10-30). `pitchDetect.js` is written as the shared detector (UMD: `window.PitchDetect` / `module.exports`); its intended home is WEB.Frontend-Assets `/FrontEnd/shared/pitch-detect.js`.
+Nothing on the page uses the bus, so `display.json` declares no topic (dropped 2026-10-30). The detector is the shared `/FrontEnd/shared/pitch-detect.js` (moved there from this repo by WEB.Frontend-Assets 1fa0fe5e); AUDIO.Sampler uses the same file.

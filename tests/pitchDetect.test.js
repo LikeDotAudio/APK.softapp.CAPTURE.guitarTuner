@@ -1,7 +1,19 @@
-// node --test tests/*.test.js -- synthetic sines at the six standard strings.
+// node --test tests/*.test.js -- synthetic sines at the six standard strings, against
+// the detector this page loads: the shared /FrontEnd/shared/pitch-detect.js
+// (WEB.Frontend-Assets SRC/FrontEnd/shared/, read from the monorepo checkout).
 const test = require('node:test');
 const assert = require('node:assert');
-const { autoCorrelate, centsOff } = require('../pitchDetect.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const SHARED = path.join(__dirname, '..', '..', '..', '..', 'WEB.Frontend-Assets', 'SRC', 'FrontEnd', 'shared', 'pitch-detect.js');
+const { autoCorrelate, centsOff } = require(SHARED);
+
+test('the page loads the shared detector and carries none of its own', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    assert.ok(page.includes('<script src="/FrontEnd/shared/pitch-detect.js"></script>'));
+    assert.ok(!/function autoCorrelate/.test(page));
+    assert.ok(!fs.existsSync(path.join(__dirname, '..', 'pitchDetect.js')));
+});
 
 const STRINGS = { E2: 82.41, A2: 110.0, D3: 146.83, G3: 196.0, B3: 246.94, E4: 329.63 };
 const N = 2048; // the page's AnalyserNode fftSize

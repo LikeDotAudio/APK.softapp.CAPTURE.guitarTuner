@@ -263,7 +263,7 @@
         <div class="status-text">Click Start and allow microphone access</div>
     </div>
 
-    <script src="pitchDetect.js"></script>
+    <script src="/FrontEnd/shared/pitch-detect.js"></script>
     <script>
         const canvas = document.getElementById('meterCanvas');
         const ctx = canvas.getContext('2d');
@@ -488,7 +488,7 @@
             animationId = requestAnimationFrame(update);
         }
 
-        // The detector is pitchDetect.js (pure, node-tested): PitchDetect.autoCorrelate.
+        // The detector is the shared /FrontEnd/shared/pitch-detect.js (WEB.Frontend-Assets): PitchDetect.autoCorrelate.
         const autoCorrelate = PitchDetect.autoCorrelate;
 
         let smoothedDiff = -SCALE_CENTS; // For needle smoothing; rests hard left
