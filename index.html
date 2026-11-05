@@ -267,6 +267,7 @@
     <script src="./vendor/apk-softapp/apk-softapp.js"></script>
     <script src="/FrontEnd/shared/pitch-detect.js"></script>
     <script>
+        if (window.APKSoftapp) APKSoftapp.inheritTheme();   // framed in an OS window: wear the desk's --apk-* tokens
         if (window.APKSoftapp) APKSoftapp.describe({
             name: 'Guitar Tuner',
             does: 'Listens to the microphone and shows how many cents the played string is off the selected target (A440 reference).',
