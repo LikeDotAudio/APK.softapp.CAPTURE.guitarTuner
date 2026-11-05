@@ -263,8 +263,25 @@
         <div class="status-text">Click Start and allow microphone access</div>
     </div>
 
+    <script src="./vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="./vendor/apk-softapp/apk-softapp.js"></script>
     <script src="/FrontEnd/shared/pitch-detect.js"></script>
     <script>
+        if (window.APKSoftapp) APKSoftapp.describe({
+            name: 'Guitar Tuner',
+            does: 'Listens to the microphone and shows how many cents the played string is off the selected target (A440 reference).',
+            inputs: [{ name: 'Microphone', from: 'the browser microphone you allow at START TUNER', kind: 'audio' }],
+            outputs: [
+                { name: 'Tuning needle', to: 'the dial, the note and Hz readout, and the spoken status line' },
+                { name: 'Reference tone', to: 'your speakers: a 5 s sine at the selected string (the needle holds while it rings)', kind: 'audio' }
+            ],
+            controls: [
+                { name: 'String buttons (E A D G B E)', how: 'Click to pick the target string; does not sound or listen' },
+                { name: 'REFERENCE TONE', how: 'Click to sound the selected string for 5 s' },
+                { name: 'START / STOP TUNER', how: 'Click to open or release the microphone' }
+            ],
+            problems: ['permission_denied', 'device_busy', 'device_unreachable', 'unsupported_browser']
+        });
         const canvas = document.getElementById('meterCanvas');
         const ctx = canvas.getContext('2d');
         const noteDisplay = document.getElementById('note-display');
@@ -359,7 +376,18 @@
                 update();
             } catch (err) {
                 console.error('Error accessing microphone:', err);
-                alert('Microphone access denied or not available.');
+                if (audioContext) { audioContext.close(); audioContext = null; }
+                if (!window.APKSoftapp) { alert('Microphone access denied or not available.'); return; }
+                // No navigator.mediaDevices at all means the page is not on https / localhost.
+                const p = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+                    ? APKSoftapp.problem('unsupported_browser', { subject: 'microphone',
+                        detail: 'navigator.mediaDevices is missing: the page is not on https or localhost',
+                        fix: ['Open the tuner over https:// or from localhost; browsers hide the microphone on plain http.'] })
+                    : APKSoftapp.explain(err, { subject: 'microphone' });
+                if (p.code === 'device_busy') p.fix = ['Close any other app or tab that is recording (a call, a DAW, another tuner), then Retry.'].concat(p.fix);
+                if (p.code === 'device_unreachable') p.fix = ['Plug in or enable a microphone (check the system sound input), then Retry.'].concat(p.fix);
+                announce('Microphone not available');
+                APKSoftapp.showProblem(p, { onRetry: startListening });
             }
         }
 
