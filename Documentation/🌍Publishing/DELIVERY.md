@@ -22,5 +22,14 @@ Not automated: the image rebuild after an edit.
 - **Colour tokens** — the needle/readout colours are states and now take the contract state tones (`apk-tokens.css`: `--apk-state-good` in tune, `--apk-state-dead` flat, `--apk-state-kinda` sharp, `--apk-state-good-tint` wash); the canvas still reads them through `readPalette()`. Kept by design: the surface tokens stay local, because the page is light-default with a `data-theme` override and the shared `apk-palette.css` is dark-default, `prefers-color-scheme` only (PRINCIPLES). Verified: `node --check` on the page script; `node --test tests/*.test.js`.
 - **One shared pitch detector** (final round) — WEB.Frontend-Assets now serves this repo's detector as `/FrontEnd/shared/pitch-detect.js` (1fa0fe5e); `index.html` loads it and the local `pitchDetect.js` is deleted. `tests/pitchDetect.test.js` runs the same synthetic-string tests against the shared file and checks the page carries no detector of its own. AUDIO.Sampler adopted it (d7d879b); AUDIO.PitchClass, SCANALYZER `audioAnalysis.ts` and PROCESSOR.DroneKiln turned out to autocorrelate onset envelopes for tempo, not pitch, so there was nothing to converge. Verified: `node --test tests/*.test.js` → 16 pass; `node WEB.Frontend-Assets/SRC/FrontEnd/shared/pitch-detect.test.js` passes.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`1a8ff4b`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`b49cec6`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`21f9ad5`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`1b8c7c1`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
