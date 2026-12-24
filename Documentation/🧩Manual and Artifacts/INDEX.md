@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — CAPTURE.guitarTuner |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.CAPTURE.guitarTuner — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — CAPTURE.guitarTuner |
 <!-- /wiki:index -->
