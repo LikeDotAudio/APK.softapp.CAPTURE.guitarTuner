@@ -2,14 +2,16 @@
 
 > 📷 **Tuner** 🎸 — a single-page guitar tuner: microphone in, pitch by autocorrelation, deviation in cents on a needle, a sine reference tone on demand.
 
+📖 **Read more:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 📚 **Wiki:** [Documentation/README.md](Documentation/README.md) — [principles](Documentation/%F0%9F%8F%9BPhilosophy/PRINCIPLES.md), [architecture](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/%F0%9F%8C%8DPublishing/DELIVERY.md).
 
 ---
 
 ## 🧩 Architectural Role
 * **Family**: Softapps · `CAPTURE` (data capture, ingestion and scrapers)
-* **Category**: `Utilities` group, sub-group `Instruments` (`display.json`)
-* **Pipeline Stage**: none declared — `subGroup` "Instruments" carries no stage number and there is no `stage` key, so the OS application walker files it unstaged.
+* **Category**: group `Ingest & Capture`, sub-group `Capture Tools` (`display.json`)
+* **Pipeline Stage**: none declared — there is no `stage` key in `display.json`.
 
 ---
 
@@ -51,7 +53,7 @@ What the code actually does, in the ecosystem's vocabulary (`Documentation/🏛P
 
 ## ⚠️ Known gaps
 * The string table lives only in the six buttons' `data-note` / `data-freq`.
-* Microphone refusal is reported with `alert()`.
+* An `alert()` is the fallback for a refused microphone when the SDK does not load; with the SDK the page shows a problem card.
 
 ## 🛣 Plans
 Plans live only in `Documentation/🛣Roadmap/roadmap.htm` at the APK.audio root.
